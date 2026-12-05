@@ -43,11 +43,10 @@ fn numbered_ring_is_white_luminance_coverage_not_an_opaque_black_square() {
         assert_eq!(rgba_at(&ring, x, y)[3], 0, "corner ({x},{y}) must be transparent");
     }
 
-    // The centre of the numeral "1" is 242 grey in the source; luminance mask
-    // turns that into 242/255 white coverage.
-    let centre = rgba_at(&ring, 180, 180);
-    assert_eq!([centre[0], centre[1], centre[2]], [255, 255, 255]);
-    assert!((centre[3] as i32 - 242).abs() <= 2, "centre alpha {}", centre[3]);
+    // The generated "1" has a solid vertical stroke at x=168 on the mask.
+    let centre = rgba_at(&ring, 168, 180);
+    assert_eq!(centre, [255, 255, 255, 255]);
+    assert_eq!(rgba_at(&ring, 180, 180)[3], 0, "beside the digit must be clear");
 
     // A pixel just inside the ring stroke must be visible coverage.
     let stroke = (4..332)
@@ -78,7 +77,7 @@ fn numbered_ring_edge_softness_fades_the_rim_without_touching_the_centre() {
         }
     }
     assert!(found, "no partial rim pixel found");
-    assert_eq!(rgba_at(&soft, 180, 180)[3], rgba_at(&plain, 180, 180)[3]);
+    assert_eq!(rgba_at(&soft, 168, 180)[3], rgba_at(&plain, 168, 180)[3]);
 }
 
 #[test]
