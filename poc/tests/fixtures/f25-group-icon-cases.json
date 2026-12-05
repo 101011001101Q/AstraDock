@@ -1,0 +1,205 @@
+{
+  "version": 1,
+  "note": [
+    "F25 groupIcon 的**跨语言执行用例表**。TS（tests/f25-group-icon-parity.spec.ts）",
+    "与 Rust（src-tauri/src/shortcut/settings.rs 的 group_icon_tests）读同一份文件、",
+    "执行同一组输入、断言同一份期望 —— 这才是「两侧语义对等」的证明。",
+    "源码正则只能证明「两边都写了某个关键字」，证明不了「同一个输入两边给出同一个答案」。",
+    "改这张表等于改契约：任何一侧实现漂移都会立刻红，而不是等到用户看见图标画错。"
+  ],
+  "cases": [
+    {
+      "name": "absent：键不存在 = 旧绑定 = 没配过",
+      "present": false,
+      "expect": null,
+      "issue": "none"
+    },
+    {
+      "name": "null：显式 null 与缺键同义",
+      "present": true,
+      "value": null,
+      "expect": null,
+      "issue": "none"
+    },
+    {
+      "name": "all：全部成员拼图",
+      "present": true,
+      "value": {
+        "mode": "all"
+      },
+      "expect": {
+        "mode": "all"
+      },
+      "issue": "none"
+    },
+    {
+      "name": "all + memberId：带着身份说明这份配置对「全部」的理解不同 → 不认",
+      "present": true,
+      "value": {
+        "mode": "all",
+        "memberId": "mA"
+      },
+      "expect": null,
+      "issue": "malformed"
+    },
+    {
+      "name": "member：指名成员",
+      "present": true,
+      "value": {
+        "mode": "member",
+        "memberId": "mA"
+      },
+      "expect": {
+        "mode": "member",
+        "memberId": "mA"
+      },
+      "issue": "none"
+    },
+    {
+      "name": "member + 空白包裹：id 两端空白要去掉（成员身份永不为空、永不含前后空白）",
+      "present": true,
+      "value": {
+        "mode": "member",
+        "memberId": "  mA  "
+      },
+      "expect": {
+        "mode": "member",
+        "memberId": "mA"
+      },
+      "issue": "none"
+    },
+    {
+      "name": "member 缺 memberId：指不到任何人",
+      "present": true,
+      "value": {
+        "mode": "member"
+      },
+      "expect": null,
+      "issue": "malformed"
+    },
+    {
+      "name": "member 空 id",
+      "present": true,
+      "value": {
+        "mode": "member",
+        "memberId": ""
+      },
+      "expect": null,
+      "issue": "malformed"
+    },
+    {
+      "name": "member 纯空白 id",
+      "present": true,
+      "value": {
+        "mode": "member",
+        "memberId": "   "
+      },
+      "expect": null,
+      "issue": "malformed"
+    },
+    {
+      "name": "member 非字符串 id：不猜它的意图",
+      "present": true,
+      "value": {
+        "mode": "member",
+        "memberId": 42
+      },
+      "expect": null,
+      "issue": "malformed"
+    },
+    {
+      "name": "未知 mode：未来版本 / 手改写错",
+      "present": true,
+      "value": {
+        "mode": "everything"
+      },
+      "expect": null,
+      "issue": "malformed"
+    },
+    {
+      "name": "空对象",
+      "present": true,
+      "value": {},
+      "expect": null,
+      "issue": "malformed"
+    },
+    {
+      "name": "裸字符串",
+      "present": true,
+      "value": "all",
+      "expect": null,
+      "issue": "malformed"
+    },
+    {
+      "name": "数组",
+      "present": true,
+      "value": [],
+      "expect": null,
+      "issue": "malformed"
+    },
+    {
+      "name": "数字",
+      "present": true,
+      "value": 17,
+      "expect": null,
+      "issue": "malformed"
+    },
+    {
+      "name": "布尔",
+      "present": true,
+      "value": true,
+      "expect": null,
+      "issue": "malformed"
+    },
+    {
+      "name": "mode 大小写敏感：MODE 不是 mode",
+      "present": true,
+      "value": {
+        "MODE": "all"
+      },
+      "expect": null,
+      "issue": "malformed"
+    },
+    {
+      "name": "认得选择但带未知键 → 选择生效 + 必须报告（保存时原样保留那个键）",
+      "present": true,
+      "value": {
+        "mode": "all",
+        "ringWidth": 3
+      },
+      "expect": {
+        "mode": "all",
+        "ringWidth": 3
+      },
+      "issue": {
+        "kind": "extraKeys",
+        "keys": [
+          "ringWidth"
+        ]
+      }
+    },
+    {
+      "name": "多个未知键：报告里要**排序**（两侧文本一致才好比对，也让提示稳定）",
+      "present": true,
+      "value": {
+        "mode": "member",
+        "memberId": "mA",
+        "zeta": 1,
+        "alpha": 2
+      },
+      "expect": {
+        "mode": "member",
+        "memberId": "mA",
+        "zeta": 1,
+        "alpha": 2
+      },
+      "issue": {
+        "kind": "extraKeys",
+        "keys": [
+          "alpha",
+          "zeta"
+        ]
+      }
+    }
+  ]
+}
