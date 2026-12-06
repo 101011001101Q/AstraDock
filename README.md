@@ -2,6 +2,10 @@
 
 AstraDock 是 Windows 11 的桌面快捷启动栏。它常驻在桌面壁纸之上，普通应用窗口可以覆盖它，也可以用快捷键临时唤出。当前代码对应 **1.16.1**，使用 Rust 和 GPUI 0.2.2。
 
+[下载 Windows x64 便携预览版](https://github.com/101011001101Q/AstraDock/releases/tag/v1.16.1)
+
+![AstraDock 隔离运行预览，使用 12 个示例槽位](docs/dock-preview.png)
+
 ## 从哪里开始
 
 | 内容 | 位置 |
@@ -31,7 +35,7 @@ cargo build --release --locked --manifest-path poc/gpui/Cargo.toml
 
 ## 下载和使用
 
-[下载 Windows x64 便携版](https://github.com/101011001101Q/AstraDock/releases/latest)。解压后双击 AstraDock.exe，从系统托盘打开设置或退出。首次使用时在设置中启用需要的显示器并添加快捷方式。
+[下载 Windows x64 便携版](https://github.com/101011001101Q/AstraDock/releases/tag/v1.16.1)。解压后双击 AstraDock.exe，从系统托盘打开设置或退出。首次使用时在设置中启用需要的显示器并添加快捷方式。
 
 ## 许可与资源
 
